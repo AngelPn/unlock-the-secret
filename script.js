@@ -1,16 +1,22 @@
 'use strict';
 const inputs = [1,2,3,4].map(i => document.getElementById(`code${i}`));
-const storageKey = 'encrypted-love-message-v1';
+const storageKey = 'aes-gcm-love-message-v2';
+const encryptedPayload = 'pjajftEnzp-ndICYSRNTMIZ053snazSM4Wi0YWrJ70Y2FPsu-s4';
 const result = document.getElementById('result');
 const unlock = document.getElementById('unlock');
 function decodeShare(value, index) {
-  const match = value.trim().match(/^0([1-4])\.([A-Za-z0-9_-]+)$/);
+  const match = value.trim().match(/^0([1-4])([0-9A-Fa-f]{8})$/);
   if (!match || Number(match[1]) !== index + 1) throw new Error('Invalid piece');
-  const raw = atob(match[2].replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(match[2].match(/../g), byte => parseInt(byte, 16));
+}
+function decodeBase64Url(value) {
+  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+  const raw = atob(padded);
   return Uint8Array.from(raw, c => c.charCodeAt(0));
 }
 function update() {
-  const valid = inputs.map((input, i) => { try { return decodeShare(input.value,i).length > 32; } catch { return false; } });
+  const valid = inputs.map((input, i) => { try { return decodeShare(input.value,i).length === 4; } catch { return false; } });
   const count = valid.filter(Boolean).length;
   document.getElementById('progress').textContent = `${count} of 4 pieces collected`;
   document.querySelectorAll('.progress span').forEach((s,i) => s.classList.toggle('filled',valid[i]));
@@ -30,12 +36,16 @@ document.getElementById('decoder').addEventListener('submit',async event=>{
   event.preventDefault();
   try {
     const shares=inputs.map((input,i)=>decodeShare(input.value,i));
-    if (!shares.every(s=>s.length===shares[0].length) || shares[0].length<=32) throw new Error('Length mismatch');
-    const payload=Uint8Array.from(shares[0],(v,i)=>v^shares[1][i]^shares[2][i]^shares[3][i]);
-    const message=payload.slice(32);
-    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',message));
-    if(!digest.every((v,i)=>v===payload[i])) throw new Error('Checksum mismatch');
-    show('Secret unlocked ♡',new TextDecoder('utf-8',{fatal:true}).decode(message));
+    if (!shares.every(s=>s.length===4)) throw new Error('Invalid key pieces');
+    const key=Uint8Array.from(shares.flatMap(share=>Array.from(share)));
+    if (!encryptedPayload) throw new Error('Encrypted payload not configured');
+    const payload=decodeBase64Url(encryptedPayload);
+    if (payload.length<28) throw new Error('Invalid encrypted payload');
+    const nonce=payload.slice(0,12);
+    const ciphertext=payload.slice(12);
+    const cryptoKey=await crypto.subtle.importKey('raw',key,{name:'AES-GCM'},false,['decrypt']);
+    const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:nonce},cryptoKey,ciphertext);
+    show('Secret unlocked ♡',new TextDecoder('utf-8',{fatal:true}).decode(plaintext));
   } catch { show('Not quite yet','Check all four codes and try again. Make sure each piece is in the right field.',true); }
 });
 update();

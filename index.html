@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Unlock the secret</title>
+<title>Unlock the Secret</title>
 <link rel="stylesheet" href="style.css">
 <script src="script.js" defer></script>
 </head>
 <body><main>
-<header><div class="symbol" aria-hidden="true">♡</div><p class="eyebrow">ATHENS · FOUR PIECES · ONE SECRET</p><h1>Encrypted Love Message</h1><p>Collect the four encrypted codes from stickers scattered across Athens and enter them here to reveal the hidden love message.</p><p class="clue">Look for <strong>Angel &amp; Stitch.</strong></p></header>
+<header><div class="symbol" aria-hidden="true">♡</div><p class="eyebrow">ATHENS · FOUR PIECES · ONE SECRET</p><h1>Encrypted Love Message</h1><p>Collect the four key pieces from stickers scattered across Athens and enter them here to decrypt the hidden love message.</p><p class="clue">Look for <strong>Angel &amp; Stitch.</strong></p></header>
 <form id="decoder">
 <div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span></div><p id="progress" aria-live="polite">0 of 4 pieces collected</p>
-<label for="code1">Sticker 1</label><input id="code1" placeholder="01.…" spellcheck="false" autocomplete="off" autocapitalize="none" required>
-<label for="code2">Sticker 2</label><input id="code2" placeholder="02.…" spellcheck="false" autocomplete="off" autocapitalize="none" required>
-<label for="code3">Sticker 3</label><input id="code3" placeholder="03.…" spellcheck="false" autocomplete="off" autocapitalize="none" required>
-<label for="code4">Sticker 4</label><input id="code4" placeholder="04.…" spellcheck="false" autocomplete="off" autocapitalize="none" required>
+<label for="code1">Sticker 1</label><input id="code1" placeholder="01XXXXXXXX" maxlength="10" spellcheck="false" autocomplete="off" autocapitalize="none" required>
+<label for="code2">Sticker 2</label><input id="code2" placeholder="02XXXXXXXX" maxlength="10" spellcheck="false" autocomplete="off" autocapitalize="none" required>
+<label for="code3">Sticker 3</label><input id="code3" placeholder="03XXXXXXXX" maxlength="10" spellcheck="false" autocomplete="off" autocapitalize="none" required>
+<label for="code4">Sticker 4</label><input id="code4" placeholder="04XXXXXXXX" maxlength="10" spellcheck="false" autocomplete="off" autocapitalize="none" required>
 <button type="submit" id="unlock">Unlock the message ♡</button><button type="button" id="reset">Clear collected codes</button>
 </form><section id="result" aria-live="polite" hidden><h2 id="resultTitle"></h2><p id="message"></p></section>
 <footer>Some secrets are worth finding.</footer>
